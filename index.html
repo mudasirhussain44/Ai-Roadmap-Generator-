@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Learning Roadmap Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <h1>🎓 AI Learning Roadmap Generator</h1>
+      <p>Create a personalized learning roadmap with AI.</p>
+    </section>
+
+    <section class="card">
+      <label for="domain">📚 Domain / Field</label>
+      <input id="domain" type="text" placeholder="Example: Machine Learning">
+
+      <label for="level">🎯 Skill Level</label>
+      <select id="level">
+        <option>Beginner</option>
+        <option>Intermediate</option>
+        <option>Advanced</option>
+      </select>
+
+      <label for="time">⏰ Time to Learn</label>
+      <input id="time" type="text" placeholder="Example: 2 hours per day for 6 months">
+
+      <button id="generate">🚀 Generate Roadmap</button>
+    </section>
+
+    <section class="card output-card">
+      <h2>🗺️ Your Learning Roadmap</h2>
+      <div id="output">Your roadmap will appear here.</div>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
