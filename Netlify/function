@@ -1,0 +1,98 @@
+exports.handler = async function(event) {
+  if (event.httpMethod !== "POST") {
+    return {
+      statusCode: 405,
+      body: JSON.stringify({ error: "Method not allowed" })
+    };
+  }
+
+  try {
+    const { domain, level, learningTime } = JSON.parse(event.body || "{}");
+
+    if (!domain || !learningTime) {
+      return {
+        statusCode: 400,
+        body: JSON.stringify({
+          error: "Domain and learning time are required."
+        })
+      };
+    }
+
+    const prompt = `You are an expert AI learning advisor.
+
+Create a personalized learning roadmap.
+
+Domain/Field: ${domain}
+Skill Level: ${level}
+Available Learning Time: ${learningTime}
+
+Include:
+1. Learning Goal
+2. Prerequisites
+3. Learning phases in the correct order
+4. Topics for every phase
+5. What to practice
+6. Beginner, intermediate and final projects appropriate to the learner
+7. Recommended tools and technologies
+8. A realistic weekly study plan
+9. Final outcome and next steps
+
+Adapt everything to the learner's skill level and available time.
+Keep it practical and easy to follow.
+Use clear headings and bullet points.
+Return plain Markdown text.`;
+
+    const groqResponse = await fetch(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${process.env.GROQ_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: "openai/gpt-oss-20b",
+          messages: [
+            {
+              role: "system",
+              content: "You are an expert educational curriculum designer."
+            },
+            {
+              role: "user",
+              content: prompt
+            }
+          ],
+          temperature: 0.7,
+          max_tokens: 5000
+        })
+      }
+    );
+
+    const result = await groqResponse.json();
+
+    if (!groqResponse.ok) {
+      return {
+        statusCode: groqResponse.status,
+        body: JSON.stringify({
+          error: result.error?.message || "Groq API error."
+        })
+      };
+    }
+
+    return {
+      statusCode: 200,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        roadmap: result.choices[0].message.content
+      })
+    };
+
+  } catch (error) {
+    return {
+      statusCode: 500,
+      body: JSON.stringify({
+        error: error.message
+      })
+    };
+  }
+};
